@@ -2,181 +2,241 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto Clicker</title>
   <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     body {
-      width: 300px;
-      background: #0f1117;
-      color: #f1f5f9;
-      padding: 16px;
+      margin: 0;
+      width: 320px;
+      padding: 14px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
     }
+
     .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge.active {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .label-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      border-bottom: 1px solid #1e2433;
-      padding-bottom: 10px;
-    }
-    .header h1 {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: #38bdf8;
-    }
-    .status {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #1e2433;
-      color: #94a3b8;
-      font-weight: 600;
-    }
-    .status.active {
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
-    }
-    .group {
-      margin-bottom: 12px;
-    }
-    label {
-      display: block;
       font-size: 12px;
-      color: #94a3b8;
-      margin-bottom: 5px;
-      font-weight: 500;
+      color: var(--muted);
     }
-    input, select {
+
+    .label-row strong {
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    input[type="number"],
+    select {
       width: 100%;
       padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid #262f42;
-      background: #161b26;
-      color: #f8fafc;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
       font-size: 13px;
       outline: none;
     }
-    input:focus, select:focus {
-      border-color: #38bdf8;
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--accent);
     }
-    .row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
     }
-    .btn-pick {
-      padding: 8px 10px;
+
+    .coord-box {
+      background: var(--card-2);
+      border: 1px dashed var(--border);
       border-radius: 8px;
-      border: 1px solid #38bdf8;
-      background: rgba(56, 189, 248, 0.12);
-      color: #38bdf8;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .btn-pick {
+      margin-top: 6px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
     }
+
     .btn-pick:hover {
-      background: rgba(56, 189, 248, 0.22);
+      background: rgba(56, 189, 248, 0.24);
     }
-    .coords {
-      font-size: 11px;
-      color: #64748b;
-      margin-top: 4px;
-    }
+
     .actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 2px;
     }
-    button.primary {
-      padding: 10px;
+
+    button.primary,
+    button.danger {
+      padding: 9px 12px;
       border: none;
       border-radius: 8px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.15s;
+      transition: opacity 0.15s ease, background 0.15s ease;
     }
+
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+    }
+
     button.primary:hover {
-      opacity: 0.9;
-    }
-    #startBtn {
-      background: #22c55e;
-      color: #052e16;
-    }
-    #stopBtn {
-      background: #ef4444;
+      background: var(--accent-hover);
       color: #ffffff;
     }
-    .links {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #1e2433;
+
+    button.danger {
+      background: var(--danger);
+      color: #ffffff;
     }
-    .links a {
+
+    button.danger:hover {
+      background: var(--danger-hover);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
       text-align: center;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 7px;
-      border-radius: 8px;
-      background: #161b26;
-      border: 1px solid #262f42;
-      color: #cbd5e1;
-      transition: border-color 0.15s, color 0.15s;
-    }
-    .links a:hover {
-      border-color: #38bdf8;
-      color: #38bdf8;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>Sp1ng Autoclicker</h1>
-    <span id="statusBadge" class="status">IDLE</span>
+    <span class="title">Auto Clicker</span>
+    <span id="statusBadge" class="badge">IDLE</span>
   </div>
 
-  <div class="group">
-    <label for="cpm">Clicks Per Minute (CPM)</label>
-    <input type="number" id="cpm" min="1" max="6000" value="600" />
-  </div>
-
-  <div class="group">
-    <label for="targetMode">Where to Click</label>
-    <div class="row">
-      <select id="targetMode">
-        <option value="cursor">Follow Mouse Cursor</option>
-        <option value="fixed">Fixed Spot on Page</option>
-      </select>
-      <button type="button" id="pickBtn" class="btn-pick" style="display:none;">Pick Spot</button>
+  <div class="panel">
+    <div class="field">
+      <div class="label-row">
+        <strong>Speed (CPS)</strong>
+        <span id="intervalHint">100 ms / click</span>
+      </div>
+      <input id="cps" type="number" min="0.1" max="200" step="0.1" value="10" />
+      <input id="cpsSlider" type="range" min="1" max="50" step="1" value="10" />
     </div>
-    <div id="coordDisplay" class="coords">Mode: Clicks wherever your cursor moves</div>
+
+    <div class="field">
+      <div class="label-row">
+        <strong>Duration (seconds)</strong>
+        <span>0 = infinite</span>
+      </div>
+      <input id="duration" type="number" min="0" step="1" value="0" />
+    </div>
+
+    <div class="field">
+      <div class="label-row">
+        <strong>Target</strong>
+      </div>
+      <select id="targetMode">
+        <option value="cursor">Current cursor position</option>
+        <option value="fixed">Fixed spot on page</option>
+      </select>
+      <div id="coordDisplay" class="coord-box">
+        Mode: Clicks wherever your cursor moves
+      </div>
+      <button id="pickBtn" class="btn-pick" type="button" style="display: none;">
+        Pick Spot on Page
+      </button>
+    </div>
+
+    <div class="actions">
+      <button id="startBtn" class="primary" type="button">START</button>
+      <button id="stopBtn" class="danger" type="button" disabled>STOP</button>
+    </div>
   </div>
 
-  <div class="group">
-    <label for="duration">Duration in Seconds (0 = Unlimited)</label>
-    <input type="number" id="duration" min="0" value="0" />
-  </div>
-
-  <div class="actions">
-    <button id="startBtn" class="primary">Start</button>
-    <button id="stopBtn" class="primary">Stop</button>
-  </div>
-
-  <div class="links">
-    <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
-    <a href="https://discord.gg" target="_blank" rel="noopener noreferrer">Discord</a>
-  </div>
+  <div class="hint">CPS updates live even while clicking is running.</div>
 
   <script src="popup.js"></script>
 </body>
